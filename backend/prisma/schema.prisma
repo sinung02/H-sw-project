@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  username     String        @unique
+  email        String        @unique
+  passwordHash String
+  diaryName    String
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  diaries      Diary[]
+  specialDates SpecialDate[]
+
+  @@index([role])
+}
+
+model Diary {
+  id          Int      @id @default(autoincrement())
+  title       String
+  content     String
+  date        String
+  feelingCode Int
+  weatherCode Int
+  imagePath   String?
+  imageName   String?
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@index([feelingCode])
+  @@index([weatherCode])
+}
+
+model SpecialDate {
+  id        Int      @id @default(autoincrement())
+  date      String
+  type      Int
+  color     String
+  name      String
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, date])
+  @@index([type])
+}

@@ -1,7 +1,7 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -19,4 +19,4 @@ COPY --from=build /app/prisma ./prisma
 COPY package*.json ./
 RUN mkdir -p uploads
 EXPOSE 4000
-CMD ["sh", "-c", "npx prisma db push && npm run seed && node dist/src/server.js"]
+CMD ["npm", "start"]
